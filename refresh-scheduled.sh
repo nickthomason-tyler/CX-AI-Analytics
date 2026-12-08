@@ -164,6 +164,9 @@ while :; do
     if [ "$rc" -eq 0 ]; then
       printf '%s\n' "$TODAY" > "$STAMP"
       log "SUCCESS on attempt $n after $(( (SECONDS - START) / 60 ))m total. Stamped $STAMP."
+      # Publish to Netlify (commit + push site/index.html). A publish failure must not
+      # turn a good refresh into a retry, so it is logged and the exit stays 0.
+      ./deploy/auto-publish.sh || log "WARNING: auto-publish failed (refresh itself succeeded)"
       exit 0
     fi
     # refresh.sh exits 2 only for a bad mode argument. Retrying cannot fix that.
